@@ -21,16 +21,25 @@ init 999 python in jn_updater:
             log("the scan failed: {0}".format(repr(exception)))
             state = None
 
-        if state == STATE_BEHIND and notify_if_current:
-            # "Check version" must not say that the game is up to date
-            renpy.notify(store.__("There is an update for Just Natsuki! You can install it from Extras."))
+        if state != STATE_BEHIND:
+            _original_check(notify_if_current)
             return
 
-        _original_check(notify_if_current)
+        # "Check version" must not say that the game is up to date
+        _original_check(False)
+
+        # a patch of the same version is not a release of GitHub, but the menu
+        # must show "Update now!" for it too
+        store.jn_data_migrations.current_version_latest = False
+        renpy.restart_interaction()
+
+        if notify_if_current:
+            renpy.notify(store.__("There is an update for Just Natsuki! You can install it from Extras."))
 
     def shouldShowNotice():
-        # only while Natsuki is idle, when the data of the game is loaded
-        return notice_pending and store.jn_globals.current_label == "ch30_loop"
+        # only while Natsuki is idle, when the data of the game is loaded. The
+        # idle loop of the game spends its time waiting in ch30_wait
+        return notice_pending and store.jn_globals.current_label in ("ch30_loop", "ch30_wait")
 
     def showNotice():
         global notice_pending
@@ -38,9 +47,33 @@ init 999 python in jn_updater:
         notice_pending = False
         renpy.show_screen("jn_updater_notice")
 
-    def openFromNotice():
-        # returns nothing, a value would end the interaction under the notice
+    def openUpdater():
+        """
+        Opens the updater over whatever is on screen, starting with the scan.
+        """
+        label = store.jn_globals.current_label
         renpy.call_in_new_context("jn_updater_update_now")
+
+        # the game goes on where it was, the labels of the updater are not part of it
+        store.jn_globals.current_label = label
+        # returns nothing, a value would end the interaction under the updater
+
+    # the OpenURL of Ren'Py
+    _OpenURL = store.OpenURL
+
+    class OpenURLOrUpdater(_OpenURL):
+        """
+        Takes the place of OpenURL, so the "Update now!" button of Just Natsuki
+        opens the updater without changing the game. Other links open as usual.
+        """
+        def __call__(self):
+            if self.url == store.jn_globals.LINK_JN_LATEST:
+                return openUpdater()
+
+            return super(OpenURLOrUpdater, self).__call__()
+
+    def openBrowser(url):
+        renpy.run(_OpenURL(url))
 
     def saveBeforeLeaving():
         """
@@ -68,6 +101,7 @@ init 999 python in jn_updater:
         migrations = store.jn_data_migrations
         _original_check = migrations.checkCurrentVersionIsLatest
         migrations.checkCurrentVersionIsLatest = checkHook
+        store.OpenURL = OpenURLOrUpdater
 
         store.jn_plugins.registerExtrasOption(
             option_name="Update Just Natsuki",
@@ -132,6 +166,7 @@ label jn_updater_install:
 
         if jn_updater_info is not None:
             jn_updater_ui = jn_updater.InstallState(jn_updater_info["version"])
+            renpy.show_screen("jn_updater_background")
 
     while not jn_updater_done:
         $ jn_updater_ui.can_install = jn_updater.canInstall()
@@ -196,11 +231,12 @@ label jn_updater_install:
                 if jn_updater_ui.step == "error" or not jn_updater_ui.can_install:
                     # the browser takes over and the system may close the app
                     $ jn_updater.saveBeforeLeaving()
-                    $ renpy.run(OpenURL(jn_updater.apkUrl(jn_updater_info)))
+                    $ jn_updater.openBrowser(jn_updater.apkUrl(jn_updater_info))
                     jump quit
 
                 else:
                     $ jn_updater.startDownload(jn_updater_info)
                     $ jn_updater_ui.step = "downloading"
 
+    $ renpy.hide_screen("jn_updater_background")
     return

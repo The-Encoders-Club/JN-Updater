@@ -6,8 +6,11 @@ translate spanish strings:
     old "There is an update for Just Natsuki! You can install it from Extras."
     new "¡Hay una actualización de Just Natsuki! Puedes instalarla desde Extras."
 
-    old "Update available! Tap here to update"
-    new "¡Actualización disponible! Toca aquí para actualizar"
+    old "New update!"
+    new "¡Actualización!"
+
+    old "Tap here to update"
+    new "Toca para actualizar"
 
     old "Checking for updates..."
     new "Buscando actualizaciones..."
@@ -26,6 +29,9 @@ translate spanish strings:
 
     old "Server returned bad JSON."
     new "El servidor devolvió un JSON incorrecto."
+
+    old "Updater{#jn_updater}"
+    new "Actualizador"
 
     old "An error has occured:"
     new "Ha ocurrido un error:"
