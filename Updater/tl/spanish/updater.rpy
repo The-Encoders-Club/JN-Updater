@@ -39,6 +39,9 @@ translate spanish strings:
     old "Follow the installer to finish the update, then open Just Natsuki again."
     new "Sigue el instalador para terminar la actualización y vuelve a abrir Just Natsuki."
 
+    old "The apk was opened in your browser. Install it from there, then open Just Natsuki again."
+    new "El apk se abrió en tu navegador. Instálalo desde allí y vuelve a abrir Just Natsuki."
+
     old "Downloading the update..."
     new "Descargando la actualización..."
 

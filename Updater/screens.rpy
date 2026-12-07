@@ -189,6 +189,9 @@ screen jn_updater_install_screen(u):
         elif u.step == "installing":
             text _("Follow the installer to finish the update, then open Just Natsuki again.") style "jn_updater_body"
 
+        elif u.step == "browser":
+            text _("The apk was opened in your browser. Install it from there, then open Just Natsuki again.") style "jn_updater_body"
+
         elif u.step == "downloading":
             text _("Downloading the update...") style "jn_updater_heading"
 
@@ -218,6 +221,10 @@ screen jn_updater_install_screen(u):
 
         if u.step == "installing":
             textbutton _("Quit{#jn_updater}") style "jn_updater_button" action Return("quit")
+
+        elif u.step == "browser":
+            textbutton _("Quit{#jn_updater}") style "jn_updater_button" action Return("quit")
+            textbutton _("Cancel{#jn_updater}") style "jn_updater_button" action Return("cancel")
 
         elif u.step == "downloading":
             textbutton _("Cancel{#jn_updater}") style "jn_updater_button" action Return("cancel")

@@ -222,17 +222,27 @@ label jn_updater_install:
             $ jn_updater_answer = _return
 
             if jn_updater_answer == "cancel":
+                if jn_updater_ui.step == "browser":
+                    $ jn_updater.forgetLeaving()
+
                 $ jn_updater_done = True
+
+            elif jn_updater_answer == "quit":
+                $ jn_updater.forgetLeaving()
+                jump quit
 
             elif jn_updater_answer == "permission":
                 $ jn_updater.openInstallSettings()
 
             elif jn_updater_answer == "proceed":
                 if jn_updater_ui.step == "error" or not jn_updater_ui.can_install:
-                    # the browser takes over and the system may close the app
+                    # the system may close the app while the browser downloads, so save first
                     $ jn_updater.saveBeforeLeaving()
+
                     $ jn_updater.openBrowser(jn_updater.apkUrl(jn_updater_info))
-                    jump quit
+
+                    # stay here, the player decides when to leave
+                    $ jn_updater_ui.step = "browser"
 
                 else:
                     $ jn_updater.startDownload(jn_updater_info)
