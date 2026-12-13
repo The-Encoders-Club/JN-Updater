@@ -33,9 +33,6 @@ translate spanish strings:
     old "Updater{#jn_updater}"
     new "Actualizador"
 
-    old "An error has occured:"
-    new "Ha ocurrido un error:"
-
     old "Follow the installer to finish the update, then open Just Natsuki again."
     new "Sigue el instalador para terminar la actualización y vuelve a abrir Just Natsuki."
 
