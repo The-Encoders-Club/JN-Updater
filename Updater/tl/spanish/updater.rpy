@@ -1,5 +1,8 @@
 translate spanish strings:
 
+    old "Check for and install Just Natsuki updates on Android."
+    new "Busca e instala actualizaciones de Just Natsuki en Android."
+
     old "Update Just Natsuki"
     new "Actualizar Just Natsuki"
 

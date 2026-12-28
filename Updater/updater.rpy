@@ -1,6 +1,23 @@
 # JN-Updater: scan, download and install of Just Natsuki updates on Android.
 # Based on the Android updater of Monika After Story (updater.rpy).
 
+init -990 python:
+    if hasattr(store, "jn_submod_utils"):
+        store.jn_submod_utils.Submod(
+            author="The Encoders Club",
+            name="JN Updater",
+            description=_("Check for and install Just Natsuki updates on Android."),
+            version="1.0.0"
+        )
+
+init -989 python:
+    if hasattr(store, "sup_utils"):
+        store.sup_utils.SubmodUpdater(
+            submod="JN Updater",
+            user_name="The-Encoders-Club",
+            repository_name="JN-Updater"
+        )
+
 init python in jn_updater:
     import hashlib
     import httplib
